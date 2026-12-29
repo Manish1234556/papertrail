@@ -1,0 +1,8 @@
+body { font: 15px/1.5 system-ui, sans-serif; max-width: 70rem; margin: auto; padding: 1rem; color: #17212b; background: #fff; }
+nav a { margin-right: 1rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+td, th { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #d5dde3; }
+.LATE { color: #a4161a; font-weight: 600; }
+.AT_RISK { color: #8a5200; font-weight: 600; }
+button, input, select { font: inherit; padding: .2rem .5rem; }
