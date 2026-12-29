@@ -1,3 +1,4 @@
+import Actions from "./Actions";
 import { db } from "../lib/db";
 import { STAGES, TODAY, dueDate, flag } from "../lib/rules";
 
@@ -43,13 +44,15 @@ export default async function Page({
               <th>Due</th>
               <th>Needed by</th>
               <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((o) => (
               <tr key={o.reference}>
                 <td>
-                  {o.reference} {o.customerName}
+                  <a href={`/orders/${o.reference}`}>{o.reference}</a>{" "}
+                  {o.customerName}
                   {all.filter((x) => key(x) === key(o)).length > 1 && (
                     <div>Possible duplicate</div>
                   )}
@@ -63,6 +66,9 @@ export default async function Page({
                 <td>{dueDate(o)}</td>
                 <td>{o.neededBy}</td>
                 <td className={flag(o) ?? ""}>{flag(o)?.replace("_", " ")}</td>
+                <td>
+                  <Actions reference={o.reference} stage={o.stage} />
+                </td>
               </tr>
             ))}
           </tbody>
