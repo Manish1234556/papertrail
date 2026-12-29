@@ -41,5 +41,6 @@ export async function POST(req: Request) {
         ? " It is taking longer than expected."
         : ` We expect to finish by ${dueDate(o)}.`;
 
-  return Response.json({ message: WORDS[o.stage] + timing });
+  const stage = o.stage === "ON_HOLD" ? o.heldFrom : o.stage;
+  return Response.json({ message: WORDS[o.stage] + timing, stage });
 }

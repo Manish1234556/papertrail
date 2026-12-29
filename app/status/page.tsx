@@ -1,8 +1,18 @@
 "use client";
 import { useState } from "react";
 
+const STEPS = ["RECEIVED", "DOCS_CHECKED", "SUBMITTED", "ISSUED", "DELIVERED"];
+const LABELS = [
+  "Received",
+  "Documents checked",
+  "Submitted",
+  "Issued",
+  "Delivered",
+];
+
 export default function Status() {
   const [message, setMessage] = useState("");
+  const [stage, setStage] = useState("");
 
   async function check(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -10,7 +20,9 @@ export default function Status() {
       Object.fromEntries(new FormData(e.currentTarget)),
     );
     const res = await fetch("/api/status", { method: "POST", body });
-    setMessage((await res.json()).message);
+    const data = await res.json();
+    setMessage(data.message);
+    setStage(data.stage ?? "");
   }
 
   return (
@@ -31,6 +43,15 @@ export default function Status() {
         <button>Check status</button>
       </form>
       <p role="status">{message}</p>
+      {stage && (
+        <ol className="steps">
+          {STEPS.map((s, i) => (
+            <li key={s} className={i <= STEPS.indexOf(stage) ? "reached" : ""}>
+              {LABELS[i]}
+            </li>
+          ))}
+        </ol>
+      )}
     </main>
   );
 }

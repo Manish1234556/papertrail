@@ -35,6 +35,23 @@ export default async function Page({
           {top ? "Show all orders" : "Pick my 10"}
         </a>
       </p>
+      <div className="stats">
+        <a href="/">
+          <strong>{all.filter((o) => o.stage !== "DELIVERED").length}</strong>
+          Open
+        </a>
+        <a href="/?flag=LATE">
+          <strong>{all.filter((o) => flag(o) === "LATE").length}</strong>Late
+        </a>
+        <a href="/?flag=AT_RISK">
+          <strong>{all.filter((o) => flag(o) === "AT_RISK").length}</strong>At
+          risk
+        </a>
+        <a href="/?stage=ON_HOLD">
+          <strong>{all.filter((o) => o.stage === "ON_HOLD").length}</strong>On
+          hold
+        </a>
+      </div>
       <form>
         <select name="stage" defaultValue={q.stage ?? ""}>
           <option value="">All stages</option>
@@ -80,7 +97,13 @@ export default async function Page({
                 </td>
                 <td>{dueDate(o)}</td>
                 <td>{o.neededBy}</td>
-                <td className={flag(o) ?? ""}>{flag(o)?.replace("_", " ")}</td>
+                <td>
+                  {flag(o) && (
+                    <span className={flag(o)!}>
+                      {flag(o)!.replace("_", " ")}
+                    </span>
+                  )}
+                </td>
                 {top && (
                   <td>
                     {slack(o)} spare days. {nextStep(o.stage)}

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addWorkingDays, flag, transition } from "../lib/rules";
+
+import { addWorkingDays, flag, transition, slack } from "../lib/rules";
 
 const order = {
   service: "FINGERPRINT",
@@ -35,4 +36,16 @@ test("delivered orders cannot change", () => {
   const done = { ...order, stage: "DELIVERED" };
   assert.throws(() => transition(done, "advance"));
   assert.throws(() => transition(done, "hold", "x"));
+});
+
+const cert = { ...order, service: "POLICE_CERT", receivedOn: "2027-01-08" };
+
+test("an earlier customer date makes an order more urgent", () => {
+  assert.equal(slack(cert, "2027-01-11"), 5);
+  assert.equal(slack({ ...cert, neededBy: "2027-01-14" }, "2027-01-11"), -1);
+});
+
+test("a held order is ranked by the stage it left", () => {
+  const held = { ...cert, stage: "ON_HOLD", heldFrom: "SUBMITTED" };
+  assert.equal(slack(held, "2027-01-11"), 7);
 });
