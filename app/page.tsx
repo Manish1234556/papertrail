@@ -1,26 +1,40 @@
 import Actions from "./Actions";
 import { db } from "../lib/db";
-import { STAGES, TODAY, dueDate, flag } from "../lib/rules";
+
+import { STAGES, TODAY, dueDate, flag, nextStep, slack } from "../lib/rules";
 
 export const dynamic = "force-dynamic"; // always read fresh data
 
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ stage?: string; flag?: string }>;
+  searchParams: Promise<{ stage?: string; flag?: string; view?: string }>;
 }) {
   const q = await searchParams;
   const all = await db.order.findMany({ orderBy: { reference: "asc" } });
   const key = (o: (typeof all)[number]) =>
     `${o.email}|${o.service}|${o.receivedOn}`;
-  const rows = all.filter(
+  const top = q.view === "top";
+  let rows = all.filter(
     (o) => (!q.stage || o.stage === q.stage) && (!q.flag || flag(o) === q.flag),
   );
+  if (top)
+    rows = all
+      .filter((o) => o.stage !== "DELIVERED")
+      .sort(
+        (a, b) => slack(a) - slack(b) || a.reference.localeCompare(b.reference),
+      )
+      .slice(0, 10);
 
   return (
     <main>
-      <h1>Orders</h1>
-      <p>Today is {TODAY}.</p>
+      <h1>{top ? "Work on these 10" : "Orders"}</h1>
+      <p>
+        Today is {TODAY}.{" "}
+        <a href={top ? "/" : "/?view=top"}>
+          {top ? "Show all orders" : "Pick my 10"}
+        </a>
+      </p>
       <form>
         <select name="stage" defaultValue={q.stage ?? ""}>
           <option value="">All stages</option>
@@ -44,6 +58,7 @@ export default async function Page({
               <th>Due</th>
               <th>Needed by</th>
               <th>Status</th>
+              {top && <th>Why / do next</th>}
               <th>Actions</th>
             </tr>
           </thead>
@@ -66,6 +81,11 @@ export default async function Page({
                 <td>{dueDate(o)}</td>
                 <td>{o.neededBy}</td>
                 <td className={flag(o) ?? ""}>{flag(o)?.replace("_", " ")}</td>
+                {top && (
+                  <td>
+                    {slack(o)} spare days. {nextStep(o.stage)}
+                  </td>
+                )}
                 <td>
                   <Actions reference={o.reference} stage={o.stage} />
                 </td>

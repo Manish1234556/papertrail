@@ -70,3 +70,25 @@ export function transition(s: State, action: Action, reason = ""): State {
 
   throw new Error(`Cannot ${action} an order that is ${s.stage}`);
 }
+/** Working days from a to b; negative if b is before a. */
+export function workingDaysBetween(a: string, b: string): number {
+  if (b < a) return -workingDaysBetween(b, a);
+  let n = 0;
+  for (let d = a; d < b; ) {
+    d = nextDay(d);
+    if (isWorkday(d)) n++;
+  }
+  return n;
+}
+
+/** Spare working days: days to the earliest deadline minus steps left. */
+export function slack(o: Order, today = TODAY) {
+  const due = dueDate(o);
+  const deadline = o.neededBy && o.neededBy < due ? o.neededBy : due;
+  const stage = o.stage === "ON_HOLD" ? o.heldFrom! : o.stage;
+  return workingDaysBetween(today, deadline) - (STAGES.length - 1 - STAGES.indexOf(stage));
+}
+
+export const nextStep = (stage: string) =>
+  ({ RECEIVED: "Check documents", DOCS_CHECKED: "Submit", SUBMITTED: "Chase the authority",
+     ISSUED: "Deliver", ON_HOLD: "Resolve the hold" })[stage] ?? "";
