@@ -120,6 +120,14 @@ export default async function Page({
       {!rows.length && (
         <p>No orders match. Choose "All stages" and "Any urgency".</p>
       )}
+      <a
+        href="/assistant"
+        className="chat"
+        aria-label="Open order assistant"
+        title="Order assistant"
+      >
+        💬
+      </a>
     </main>
   );
 }
