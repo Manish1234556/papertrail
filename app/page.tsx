@@ -1,7 +1,7 @@
 import Actions from "./Actions";
 import { db } from "../lib/db";
 
-import { STAGES, TODAY, dueDate, flag, nextStep, slack } from "../lib/rules";
+import { STAGES, TODAY, dueDate, flag, nextStep, slack,why } from "../lib/rules";
 
 export const dynamic = "force-dynamic"; // always read fresh data
 
@@ -106,7 +106,7 @@ export default async function Page({
                 </td>
                 {top && (
                   <td>
-                    {slack(o)} spare days. {nextStep(o.stage)}
+                    {why(o)}. {nextStep(o.stage)} ({slack(o)} spare days)
                   </td>
                 )}
                 <td>

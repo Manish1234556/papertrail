@@ -86,9 +86,26 @@ export function slack(o: Order, today = TODAY) {
   const due = dueDate(o);
   const deadline = o.neededBy && o.neededBy < due ? o.neededBy : due;
   const stage = o.stage === "ON_HOLD" ? o.heldFrom! : o.stage;
-  return workingDaysBetween(today, deadline) - (STAGES.length - 1 - STAGES.indexOf(stage));
+  return (
+    workingDaysBetween(today, deadline) -
+    (STAGES.length - 1 - STAGES.indexOf(stage))
+  );
 }
 
 export const nextStep = (stage: string) =>
-  ({ RECEIVED: "Check documents", DOCS_CHECKED: "Submit", SUBMITTED: "Chase the authority",
-     ISSUED: "Deliver", ON_HOLD: "Resolve the hold" })[stage] ?? "";
+  ({
+    RECEIVED: "Check documents",
+    DOCS_CHECKED: "Submit",
+    SUBMITTED: "Chase the authority",
+    ISSUED: "Deliver",
+    ON_HOLD: "Resolve the hold",
+  })[stage] ?? "";
+
+export function why(o: Order, today = TODAY) {
+  const due = dueDate(o);
+  if (due < today)
+    return `Overdue by ${workingDaysBetween(due, today)} working day(s)`;
+  if (o.neededBy && o.neededBy < due)
+    return `Customer needs it by ${o.neededBy}`;
+  return `Due ${due}`;
+}

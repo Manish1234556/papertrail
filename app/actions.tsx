@@ -11,6 +11,14 @@ export default function Actions({
   const router = useRouter();
 
   async function act(action: string) {
+    // Delivery is final, so ask before marking it.
+    if (
+      action === "advance" &&
+      stage === "ISSUED" &&
+      !confirm(`Mark ${reference} as delivered? This cannot be undone.`)
+    )
+      return;
+
     const who = localStorage.getItem("who") || prompt("Your name") || "";
     if (!who.trim()) return;
     localStorage.setItem("who", who);
